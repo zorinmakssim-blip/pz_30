@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>МостПроект — Паспорт проекта (ПЗ-30)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --ok: #16a34a;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+    --warn-border: #fde68a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  /* ===== Верхняя панель ===== */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 16px; padding: 10px 20px;
+    background: #fff; border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .logo {
+    width: 38px; height: 38px; border-radius: 10px; flex: none;
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    color: #fff; font-weight: 700; font-size: 20px;
+    display: grid; place-items: center;
+  }
+  .brand-name { font-weight: 700; font-size: 17px; letter-spacing: .2px; }
+  .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .variant-badge {
+    background: #eff6ff; color: var(--accent);
+    border: 1px solid #bfdbfe; border-radius: 999px;
+    padding: 5px 12px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+  .save-status {
+    font-size: 13px; color: var(--muted);
+    display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  }
+  .save-status::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: #94a3b8; flex: none;
+  }
+  .save-status[data-state="saved"]::before { background: var(--ok); }
+  .save-status[data-state="pending"]::before { background: var(--warn); }
+  .save-status[data-state="error"]::before { background: var(--danger); }
+  /* ===== Дисклеймер ===== */
+  .disclaimer {
+    background: var(--warn-bg); color: #92400e;
+    border-bottom: 1px solid var(--warn-border);
+    font-size: 13px; text-align: center; padding: 7px 16px; font-weight: 600;
+  }
+  /* ===== Раскладка ===== */
+  .layout {
+    display: grid; grid-template-columns: 260px minmax(0, 1fr);
+    gap: 24px; max-width: 1440px; margin: 0 auto;
+    padding: 22px 20px 70px;
+  }
+  .sidebar { position: sticky; top: 78px; align-self: start; }
+  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px; border-radius: 9px;
+    color: #334155; text-decoration: none; font-size: 14px;
+    border: 1px solid transparent; transition: background .15s;
+  }
+  .nav-item:hover { background: #e2e8f0; }
+  .nav-item.active {
+    background: #eff6ff; border-color: #bfdbfe;
+    color: var(--accent); font-weight: 600; cursor: default;
+  }
+  .nav-item.active:hover { background: #eff6ff; }
+  .nav-num {
+    width: 22px; height: 22px; border-radius: 6px; flex: none;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 700;
+    background: #e2e8f0; color: #475569;
+  }
+  .nav-item.active .nav-num { background: var(--accent); color: #fff; }
+  .nav-item.disabled { cursor: not-allowed; color: #94a3b8; }
+  .nav-item.disabled:hover { background: transparent; }
+  .nav-item.disabled .nav-num { background: #f1f5f9; color: #94a3b8; }
+  .badge {
+    margin-left: auto; font-size: 10px; font-weight: 600;
+    background: #f1f5f9; color: #94a3b8;
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 2px 7px; white-space: nowrap;
+  }
+  /* ===== Контент ===== */
+  .page-head { margin-bottom: 18px; }
+  .page-head h1 { margin: 0 0 4px; font-size: 24px; }
+  .page-head p { margin: 0; color: var(--muted); font-size: 14px; }
+  .grid {
+    display: grid; grid-template-columns: minmax(0, 1fr) 350px;
+    gap: 22px; align-items: start;
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 20px; margin-bottom: 18px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+  }
+  .card h2 { margin: 0 0 3px; font-size: 16px; }
+  .card-sub { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+  /* ===== Поля ===== */
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .field { min-width: 0; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .field label .unit { color: var(--muted); font-weight: 400; }
+  input, select, textarea {
+    width: 100%; padding: 9px 11px;
+    border: 1px solid var(--border); border-radius: 8px;
+    font: inherit; font-size: 14px; color: var(--text); background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .15);
+  }
+  input.invalid, select.invalid, textarea.invalid {
+    border-color: var(--danger); background: #fef2f2;
+  }
+  input.invalid:focus, select.invalid:focus, textarea.invalid:focus {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, .15);
+  }
+  textarea { resize: vertical; min-height: 78px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .error {
+    font-size: 12px; color: var(--danger); margin-top: 4px;
+    display: none; font-weight: 500;
+  }
+  .error.visible { display: block; }
+  /* ===== Кнопки ===== */
+  .actions-card { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 10px 16px; border-radius: 9px;
+    border: 1px solid var(--border); background: #fff;
+    color: #334155; font: inherit; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: background .15s, border-color .15s, color .15s;
+    text-decoration: none; user-select: none;
+  }
+  .btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-danger { color: var(--danger); border-color: #fecaca; background: #fff; }
+  .btn-danger:hover { background: #fef2f2; border-color: #fca5a5; }
+  .notice {
+    font-size: 12.5px; color: #475569; background: #f8fafc;
+    border: 1px dashed var(--border); border-radius: 10px;
+    padding: 12px 14px; margin-top: 16px;
+  }
+  .notice strong { color: var(--text); }
+  /* ===== Сводка ===== */
+  .summary { position: sticky; top: 78px; }
+  .summary .card { margin-bottom: 0; }
+  .sum-group { margin-bottom: 14px; }
+  .sum-group:last-child { margin-bottom: 0; }
+  .sum-group-title {
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .6px; color: var(--muted); margin-bottom: 6px;
+  }
+  .sum-row {
+    display: flex; justify-content: space-between; gap: 10px;
+    font-size: 13px; padding: 4px 0; border-bottom: 1px dashed #eef2f7;
+  }
+  .sum-row:last-child { border-bottom: none; }
+  .sum-label { color: var(--muted); }
+  .sum-value { font-weight: 600; text-align: right; word-break: break-word; }
+  .sum-value.ok { color: var(--ok); }
+  .sum-value.bad { color: var(--danger); }
+  .sum-status {
+    margin-top: 12px; padding: 10px 12px; border-radius: 9px;
+    font-size: 12.5px; font-weight: 600; text-align: center;
+  }
+  .sum-status.ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+  .sum-status.bad { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+  /* ===== Тосты ===== */
+  #toasts {
+    position: fixed; right: 18px; bottom: 18px; z-index: 100;
+    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+  }
+  .toast {
+    background: #0f172a; color: #fff; font-size: 13.5px;
+    padding: 11px 16px; border-radius: 9px; max-width: 340px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .25);
+    opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.error { background: #991b1b; }
+  .toast.ok { background: #166534; }
+  /* ===== Адаптив ===== */
+  @media (max-width: 1180px) {
+    .grid { grid-template-columns: 1fr; }
+    .summary { position: static; }
+  }
+  @media (max-width: 920px) {
+    .layout { grid-template-columns: 1fr; padding: 16px 14px 60px; gap: 16px; }
+    .sidebar { position: static; }
+    .nav { flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 6px; }
+    .nav-item { white-space: nowrap; padding: 7px 11px; }
+    .badge { display: none; }
+  }
+  @media (max-width: 640px) {
+    .fields { grid-template-columns: 1fr; }
+    .brand-sub { display: none; }
+    .page-head h1 { font-size: 20px; }
+    .card { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">М</div>
+    <div>
+      <div class="brand-name">МостПроект</div>
+      <div class="brand-sub">Интерактивная учебная система инженера-проектировщика</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="variant-badge" id="variantBadge">Вариант —</span>
+    <span class="save-status" id="saveStatus" data-state="pending" aria-live="polite">Новый проект — не сохранён</span>
+  </div>
+</header>
+
+<div class="disclaimer">⚠ Учебная модель. Не применять для реального проектирования.</div>
+
+<div class="layout">
+  <aside class="sidebar">
+    <nav class="nav" aria-label="Модули системы">
+      <a class="nav-item active" href="#" aria-current="page"><span class="nav-num">1</span> Паспорт проекта</a>
+      <a class="nav-item disabled" href="#" aria-disabled="true" data-future><span class="nav-num">2</span> Гидрология <span class="badge">Следующий этап</span></a>
+      <a class="nav-item disabled" href="#" aria-disabled="true" data-future><span class="nav-num">3</span> Инженерно-геологические условия <span class="badge">Следующий этап</span></a>
+      <a class="nav-item disabled" href="#" aria-disabled="true" data-future><span class="nav-num">4</span> Концепции перехода <span class="badge">Следующий этап</span></a>
+      <a class="nav-item disabled" href="#" aria-disabled="true" data-future><span class="nav-num">5</span> Учебные расчёты <span class="badge">Следующий этап</span></a>
+      <a class="nav-item disabled" href="#" aria-disabled="true" data-future><span class="nav-num">6</span> Сравнительный анализ <span class="badge">Следующий этап</span></a>
+      <a class="nav-item disabled" href="#" aria-disabled="true" data-future><span class="nav-num">7</span> Экономическая оценка <span class="badge">Следующий этап</span></a>
+      <a class="nav-item disabled" href="#" aria-disabled="true" data-future><span class="nav-num">8</span> ИИ-помощник <span class="badge">Следующий этап</span></a>
+      <a class="nav-item disabled" href="#" aria-disabled="true" data-future><span class="nav-num">9</span> Итоговый отчёт <span class="badge">Следующий этап</span></a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <div class="page-head">
+      <h1>Паспорт проекта</h1>
+      <p>Единый источник исходных данных для всех модулей системы. Заполните поля, проверьте сводку и сохраните проект.</p>
+    </div>
+
+    <div class="grid">
+      <form id="passportForm" novalidate autocomplete="off">
+
+        <!-- 1. Идентификация -->
+        <section class="card">
+          <h2>Идентификация проекта</h2>
+          <p class="card-sub">Номер варианта и название учебного объекта.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="f-variant">Идентификатор варианта <span class="unit">(1–30)</span></label>
+              <input type="number" id="f-variant" step="1" min="1" max="30" placeholder="Например, 5">
+              <div class="hint">Должен соответствовать выданной карточке варианта.</div>
+              <div class="error" id="err-f-variant"></div>
+            </div>
+            <div class="field">
+              <label for="f-title">Название проекта</label>
+              <input type="text" id="f-title" placeholder="Мостовой переход — Вариант 01">
+              <div class="hint">Формируется автоматически, можно изменить.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Водоток и участок -->
+        <section class="card">
+          <h2>Водоток и участок</h2>
+          <p class="card-sub">Условная идентификация учебного мостового перехода.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="f-watercourse">Водоток</label>
+              <input type="text" id="f-watercourse" placeholder="Условное название водотока">
+            </div>
+            <div class="field">
+              <label for="f-siteName">Название участка</label>
+              <input type="text" id="f-siteName" placeholder="Условное обозначение створа">
+            </div>
+            <div class="field">
+              <label for="f-obstacleType">Тип препятствия</label>
+              <select id="f-obstacleType">
+                <option value="река">Река</option>
+                <option value="ручей">Ручей</option>
+                <option value="канал">Канал</option>
+                <option value="овраг">Овраг</option>
+                <option value="прочее">Прочее</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Геометрия и гидравлика -->
+        <section class="card">
+          <h2>Геометрия и гидравлика</h2>
+          <p class="card-sub">Ширины, глубина, скорость течения и продольный уклон.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="f-totalWidth">Общая ширина водной преграды, м</label>
+              <input type="number" id="f-totalWidth" step="0.1" placeholder="Например, 120.5">
+              <div class="hint">Полная ширина водотока в створе перехода.</div>
+              <div class="error" id="err-f-totalWidth"></div>
+            </div>
+            <div class="field">
+              <label for="f-channelWidth">Ширина активного русла, м</label>
+              <input type="number" id="f-channelWidth" step="0.1" placeholder="Например, 60">
+              <div class="hint">Не должна превышать общую ширину.</div>
+              <div class="error" id="err-f-channelWidth"></div>
+            </div>
+            <div class="field">
+              <label for="f-averageDepth">Средняя глубина, м</label>
+              <input type="number" id="f-averageDepth" step="0.01" placeholder="Например, 3.2">
+              <div class="hint">Положительное число.</div>
+              <div class="error" id="err-f-averageDepth"></div>
+            </div>
+            <div class="field">
+              <label for="f-flowVelocity">Средняя скорость течения, м/с</label>
+              <input type="number" id="f-flowVelocity" step="0.01" placeholder="Например, 1.4">
+              <div class="hint">Число не меньше нуля.</div>
+              <div class="error" id="err-f-flowVelocity"></div>
+            </div>
+            <div class="field">
+              <label for="f-riverSlope">Продольный уклон водотока, ‰</label>
+              <input type="number" id="f-riverSlope" step="0.01" placeholder="Например, 0.8">
+              <div class="hint">Положительное число в промилле.</div>
+              <div class="error" id="err-f-riverSlope"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Уровни и берега -->
+        <section class="card">
+          <h2>Уровни воды и отметки берегов</h2>
+          <p class="card-sub">Все значения — в одной условной системе отметок.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="f-lowWaterLevel">Низкий уровень воды, м</label>
+              <input type="number" id="f-lowWaterLevel" step="0.01" placeholder="Например, 102.4">
+              <div class="error" id="err-f-lowWaterLevel"></div>
+            </div>
+            <div class="field">
+              <label for="f-highWaterLevel">Высокий уровень воды, м</label>
+              <input type="number" id="f-highWaterLevel" step="0.01" placeholder="Например, 105.1">
+              <div class="hint">Должен быть выше низкого уровня.</div>
+              <div class="error" id="err-f-highWaterLevel"></div>
+            </div>
+            <div class="field">
+              <label for="f-leftBank">Отметка левого берега, м</label>
+              <input type="number" id="f-leftBank" step="0.01" placeholder="Например, 107.3">
+              <div class="error" id="err-f-leftBank"></div>
+            </div>
+            <div class="field">
+              <label for="f-rightBank">Отметка правого берега, м</label>
+              <input type="number" id="f-rightBank" step="0.01" placeholder="Например, 108.0">
+              <div class="error" id="err-f-rightBank"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Грунты -->
+        <section class="card">
+          <h2>Инженерно-геологические сведения</h2>
+          <p class="card-sub">Верхний слой грунта, его мощность и уровень подземных вод.</p>
+          <div class="fields">
+            <div class="field">
+              <label for="f-soilType">Тип верхнего слоя грунта</label>
+              <select id="f-soilType">
+                <option value="">— выберите —</option>
+                <option value="Суглинок">Суглинок</option>
+                <option value="Глина">Глина</option>
+                <option value="Песок">Песок</option>
+                <option value="Супесь">Супесь</option>
+                <option value="Торф">Торф</option>
+                <option value="Гравийный грунт">Гравийный грунт</option>
+                <option value="Скальный грунт">Скальный грунт</option>
+              </select>
+              <div class="error" id="err-f-soilType"></div>
+            </div>
+            <div class="field">
+              <label for="f-soilLayerThickness">Мощность слоя, м</label>
+              <input type="number" id="f-soilLayerThickness" step="0.1" placeholder="Например, 4.5">
+              <div class="hint">Положительное число.</div>
+              <div class="error" id="err-f-soilLayerThickness"></div>
+            </div>
+            <div class="field">
+              <label for="f-groundwaterDepth">Глубина подземных вод, м</label>
+              <input type="number" id="f-groundwaterDepth" step="0.1" placeholder="Например, 2.8">
+              <div class="hint">Положительное число.</div>
+              <div class="error" id="err-f-groundwaterDepth"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Примечания -->
+        <section class="card">
+          <h2>Примечания</h2>
+          <p class="card-sub">Допущения и пояснения к исходным данным (необязательно).</p>
+          <div class="fields">
+            <div class="field full">
+              <label for="f-notes">Текст примечаний</label>
+              <textarea id="f-notes" placeholder="Например: данные приняты по учебной карточке варианта;"></textarea>
+            </div>
+          </div>
+        </section>
+
+        <!-- Действия -->
+        <section class="card">
+          <div class="actions-card">
+            <button type="button" class="btn btn-primary" id="saveBtn">Сохранить</button>
+            <button type="button" class="btn" id="exportBtn">Экспорт JSON</button>
+            <label class="btn" for="importInput">Импорт JSON</label>
+            <input type="file" id="importInput" accept="application/json,.json" hidden>
+            <button type="button" class="btn btn-danger" id="clearBtn">Очистить проект</button>
+          </div>
+          <div class="notice">
+            <strong>О локальном хранении.</strong> Данные сохраняются в <code>localStorage</code> текущего браузера.
+            Они доступны только в этом браузере, на этом устройстве и по этому адресу сайта.
+            Локальный файл и опубликованный GitHub Pages имеют разные хранилища — для переноса используйте экспорт и импорт JSON.
+          </div>
+        </section>
+
+      </form>
+
+      <!-- Сводная карточка -->
+      <aside class="summary">
+        <div class="card">
+          <h2>Сводная карточка</h2>
+          <p class="card-sub">Обновляется автоматически по мере ввода.</p>
+          <div id="summaryContent"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'mostproekt_project_v1';
+  const SCHEMA_VERSION = 1;
+
+  const FIELD_IDS = [
+    'f-variant', 'f-title', 'f-watercourse', 'f-siteName', 'f-obstacleType',
+    'f-totalWidth', 'f-channelWidth', 'f-averageDepth', 'f-flowVelocity', 'f-riverSlope',
+    'f-lowWaterLevel', 'f-highWaterLevel', 'f-leftBank', 'f-rightBank',
+    'f-soilType', 'f-soilLayerThickness', 'f-groundwaterDepth', 'f-notes'
+  ];
+
+  const form = document.getElementById('passportForm');
+  const saveStatusEl = document.getElementById('saveStatus');
+  const variantBadgeEl = document.getElementById('variantBadge');
+  const summaryEl = document.getElementById('summaryContent');
+  const importInput = document.getElementById('importInput');
+
+  let state = createEmptyProject();
+  let touched = new Set();
+  let saveTimer = null;
+
+  /* ================= Модель данных ================= */
+
+  function createEmptyProject() {
+    const now = new Date().toISOString();
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      project: {
+        variant: 1,
+        title: 'Мостовой переход — Вариант 01',
+        createdAt: now,
+        updatedAt: now
+      },
+      passport: {
+        watercourse: '',
+        siteName: '',
+        obstacleType: 'река',
+        totalWidth_m: null,
+        channelWidth_m: null,
+        averageDepth_m: null,
+        flowVelocity_ms: null,
+        riverSlope_permille: null,
+        lowWaterLevel_m: null,
+        highWaterLevel_m: null,
+        leftBankElevation_m: null,
+        rightBankElevation_m: null,
+        soilType: '',
+        soilLayerThickness_m: null,
+        groundwaterDepth_m: null,
+        notes: ''
+      },
+      hydrology: {},
+      geology: {},
+      alternatives: [],
+      calculations: {},
+      economics: {},
+      analysis: {},
+      report: {}
+    };
+  }
+
+  function mergeWithTemplate(obj) {
+    const base = createEmptyProject();
+    return {
+      schemaVersion: SCHEMA_VERSION,
+      project: Object.assign({}, base.project, obj.project || {}),
+      passport: Object.assign({}, base.passport, obj.passport || {}),
+      hydrology: isPlainObject(obj.hydrology) ? obj.hydrology : {},
+      geology: isPlainObject(obj.geology) ? obj.geology : {},
+      alternatives: Array.isArray(obj.alternatives) ? obj.alternatives : [],
+      calculations: isPlainObject(obj.calculations) ? obj.calculations : {},
+      economics: isPlainObject(obj.economics) ? obj.economics : {},
+      analysis: isPlainObject(obj.analysis) ? obj.analysis : {},
+      report: isPlainObject(obj.report) ? obj.report : {}
+    };
+  }
+
+  function isPlainObject(v) {
+    return v !== null && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  /* ================= Чтение и запись формы ================= */
+
+  function readNumber(id) {
+    const raw = document.getElementById(id).value.trim().replace(',', '.');
+    if (raw === '') return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function readText(id) {
+    return document.getElementById(id).value.trim();
+  }
+
+  function collectFormIntoState() {
+    const variantRaw = readText('f-variant');
+    state.project.variant = variantRaw === '' ? null : Number(variantRaw);
+    state.project.title = readText('f-title');
+
+    const p = state.passport;
+    p.watercourse = readText('f-watercourse');
+    p.siteName = readText('f-siteName');
+    p.obstacleType = readText('f-obstacleType') || 'река';
+    p.totalWidth_m = readNumber('f-totalWidth');
+    p.channelWidth_m = readNumber('f-channelWidth');
+    p.averageDepth_m = readNumber('f-averageDepth');
+    p.flowVelocity_ms = readNumber('f-flowVelocity');
+    p.riverSlope_permille = readNumber('f-riverSlope');
+    p.lowWaterLevel_m = readNumber('f-lowWaterLevel');
+    p.highWaterLevel_m = readNumber('f-highWaterLevel');
+    p.leftBankElevation_m = readNumber('f-leftBank');
+    p.rightBankElevation_m = readNumber('f-rightBank');
+    p.soilType = readText('f-soilType');
+    p.soilLayerThickness_m = readNumber('f-soilLayerThickness');
+    p.groundwaterDepth_m = readNumber('f-groundwaterDepth');
+    p.notes = readText('f-notes');
+  }
+
+  function setValue(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.value = (value === null || value === undefined) ? '' : value;
+  }
+
+  function fillForm(s) {
+    const p = s.passport || {};
+    setValue('f-variant', s.project.variant);
+    setValue('f-title', s.project.title);
+    setValue('f-watercourse', p.watercourse);
+    setValue('f-siteName', p.siteName);
+    setValue('f-obstacleType', p.obstacleType || 'река');
+    setValue('f-totalWidth', p.totalWidth_m);
+    setValue('f-channelWidth', p.channelWidth_m);
+    setValue('f-averageDepth', p.averageDepth_m);
+    setValue('f-flowVelocity', p.flowVelocity_ms);
+    setValue('f-riverSlope', p.riverSlope_permille);
+    setValue('f-lowWaterLevel', p.lowWaterLevel_m);
+    setValue('f-highWaterLevel', p.highWaterLevel_m);
+    setValue('f-leftBank', p.leftBankElevation_m);
+    setValue('f-rightBank', p.rightBankElevation_m);
+    setValue('f-soilType', p.soilType);
+    setValue('f-soilLayerThickness', p.soilLayerThickness_m);
+    setValue('f-groundwaterDepth', p.groundwaterDepth_m);
+    setValue('f-notes', p.notes);
+  }
+
+  /* ================= Проверка данных ================= */
+
+  function isNum(v) {
+    return typeof v === 'number' && Number.isFinite(v);
+  }
+  function isPositive(v) {
+    return isNum(v) && v > 0;
+  }
+
+  function validateAll() {
+    const errors = {};
+    const p = state.passport;
+    const variant = state.project.variant;
+
+    if (variant === null || !Number.isInteger(variant) || variant < 1 || variant > 30) {
+      errors['f-variant'] = 'Укажите целое число от 1 до 30.';
+    }
+
+    if (!isPositive(p.totalWidth_m)) {
+      errors['f-totalWidth'] = 'Введите положительное число, м.';
+    }
+
+    if (!isPositive(p.channelWidth_m)) {
+      errors['f-channelWidth'] = 'Введите положительное число, м.';
+    } else if (isPositive(p.totalWidth_m) && p.channelWidth_m > p.totalWidth_m) {
+      errors['f-channelWidth'] = 'Ширина русла не должна превышать общую ширину водной преграды.';
+    }
+
+    if (!isPositive(p.averageDepth_m)) {
+      errors['f-averageDepth'] = 'Введите положительное число, м.';
+    }
+
+    if (!isNum(p.flowVelocity_ms) || p.flowVelocity_ms < 0) {
+      errors['f-flowVelocity'] = 'Введите число не меньше нуля, м/с.';
+    }
+
+    if (!isPositive(p.riverSlope_permille)) {
+      errors['f-riverSlope'] = 'Введите положительное число, ‰.';
+    }
+
+    if (!isNum(p.lowWaterLevel_m)) {
+      errors['f-lowWaterLevel'] = 'Введите числовое значение уровня, м.';
+    }
+    if (!isNum(p.highWaterLevel_m)) {
+      errors['f-highWaterLevel'] = 'Введите числовое значение уровня, м.';
+    }
+    if (isNum(p.lowWaterLevel_m) && isNum(p.highWaterLevel_m) && p.highWaterLevel_m <= p.lowWaterLevel_m) {
+      errors['f-highWaterLevel'] = 'Высокий уровень должен быть выше низкого.';
+    }
+
+    if (!isNum(p.leftBankElevation_m)) {
+      errors['f-leftBank'] = 'Введите числовое значение отметки, м.';
+    }
+    if (!isNum(p.rightBankElevation_m)) {
+      errors['f-rightBank'] = 'Введите числовое значение отметки, м.';
+    }
+
+    if (!p.soilType) {
+      errors['f-soilType'] = 'Выберите тип верхнего слоя грунта.';
+    }
+    if (!isPositive(p.soilLayerThickness_m)) {
+      errors['f-soilLayerThickness'] = 'Введите положительное число, м.';
+    }
+    if (!isPositive(p.groundwaterDepth_m)) {
+      errors['f-groundwaterDepth'] = 'Введите положительное число, м.';
+    }
+
+    return errors;
+  }
+
+  function applyErrors(errors, onlyTouched) {
+    FIELD_IDS.forEach(function (id) {
+      const el = document.getElementById(id);
+      const errEl = document.getElementById('err-' + id);
+      const shouldShow = !!errors[id] && (!onlyTouched || touched.has(id));
+      if (el) {
+        el.classList.toggle('invalid', shouldShow);
+        if (shouldShow) {
+          el.setAttribute('aria-invalid', 'true');
+        } else {
+          el.removeAttribute('aria-invalid');
+        }
+      }
+      if (errEl) {
+        errEl.textContent = shouldShow ? errors[id] : '';
+        errEl.classList.toggle('visible', shouldShow);
+      }
+    });
+  }
+
+  /* ================= Сводная карточка ================= */
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function fmt(v, digits) {
+    if (v === null || v === undefined || (typeof v === 'number' && !Number.isFinite(v))) return '—';
+    if (typeof v !== 'number') return esc(v);
+    return Number(v).toLocaleString('ru-RU', { maximumFractionDigits: digits === undefined ? 2 : digits });
+  }
+
+  function row(label, value, cls) {
+    return '<div class="sum-row"><span class="sum-label">' + label + '</span>' +
+           '<span class="sum-value ' + (cls || '') + '">' + value + '</span></div>';
+  }
+
+  function updateSummary() {
+    const p = state.passport;
+    const variant = state.project.variant;
+
+    const hasTotal = isPositive(p.totalWidth_m);
+    const hasChannel = isPositive(p.channelWidth_m);
+    const floodplain = (hasTotal && hasChannel) ? p.totalWidth_m - p.channelWidth_m : null;
+    const channelShare = (hasTotal && hasChannel && p.totalWidth_m > 0)
+      ? (p.channelWidth_m / p.totalWidth_m) * 100 : null;
+    const levelDiff = (isNum(p.highWaterLevel_m) && isNum(p.lowWaterLevel_m))
+      ? p.highWaterLevel_m - p.lowWaterLevel_m : null;
+    const banksAvg = (isNum(p.leftBankElevation_m) && isNum(p.rightBankElevation_m))
+      ? (p.leftBankElevation_m + p.rightBankElevation_m) / 2 : null;
+
+    let html = '';
+
+    html += '<div class="sum-group"><div class="sum-group-title">Идентификация</div>';
+    html += row('Вариант', variant === null ? '—' : esc(variant));
+    html += row('Название', state.project.title ? esc(state.project.title) : '—');
+    html += row('Водоток', p.watercourse ? esc(p.watercourse) : '—');
+    html += row('Участок', p.siteName ? esc(p.siteName) : '—');
+    html += row('Тип препятствия', p.obstacleType ? esc(p.obstacleType) : '—');
+    html += '</div>';
+
+    html += '<div class="sum-group"><div class="sum-group-title">Водоток и геометрия</div>';
+    html += row('Общая ширина, м', fmt(p.totalWidth_m, 2));
+    html += row('Ширина русла, м', fmt(p.channelWidth_m, 2));
+    html += row('Ширина поймы, м', fmt(floodplain, 2));
+    html += row('Доля русла, %', fmt(channelShare, 1));
+    html += row('Средняя глубина, м', fmt(p.averageDepth_m, 2));
+    html += row('Скорость течения, м/с', fmt(p.flowVelocity_ms, 2));
+    html += row('Уклон водотока, ‰', fmt(p.riverSlope_permille, 2));
+    html += '</div>';
+
+    html += '<div class="sum-group"><div class="sum-group-title">Уровни и берега</div>';
+    html += row('Низкий уровень, м', fmt(p.lowWaterLevel_m, 2));
+    html += row('Высокий уровень, м', fmt(p.highWaterLevel_m, 2));
+    html += row('Превышение ВУ над НУ, м', fmt(levelDiff, 2));
+    html += row('Левый берег, м', fmt(p.leftBankElevation_m, 2));
+    html += row('Правый берег, м', fmt(p.rightBankElevation_m, 2));
+    html += row('Средняя отметка берегов, м', fmt(banksAvg, 2));
+    html += '</div>';
+
+    html += '<div class="sum-group"><div class="sum-group-title">Грунтовые условия</div>';
+    html += row('Тип верхнего слоя', p.soilType ? esc(p.soilType) : '—');
+    html += row('Мощность слоя, м', fmt(p.soilLayerThickness_m, 2));
+    html += row('Глубина подземных вод, м', fmt(p.groundwaterDepth_m, 2));
+    html += '</div>';
+
+    // Проверки
+    const checks = [];
+    if (isPositive(p.totalWidth_m) && isPositive(p.channelWidth_m)) {
+      checks.push(p.channelWidth_m <= p.totalWidth_m
+        ? row('Русло ≤ общей ширины', '✓', 'ok')
+        : row('Русло ≤ общей ширины', '✗', 'bad'));
+    }
+    if (isNum(p.lowWaterLevel_m) && isNum(p.highWaterLevel_m)) {
+      checks.push(p.highWaterLevel_m > p.lowWaterLevel_m
+        ? row('ВУ выше НУ', '✓', 'ok')
+        : row('ВУ выше НУ', '✗', 'bad'));
+    }
+    if (checks.length) {
+      html += '<div class="sum-group"><div class="sum-group-title">Проверки</div>' + checks.join('') + '</div>';
+    }
+
+    summaryEl.innerHTML = html;
+
+    const errors = validateAll();
+    const errorCount = Object.keys(errors).length;
+    const statusEl = document.createElement('div');
+    if (errorCount === 0) {
+      statusEl.className = 'sum-status ok';
+      statusEl.textContent = 'Проверка данных: замечаний нет';
+    } else {
+      statusEl.className = 'sum-status bad';
+      statusEl.textContent = 'Проверка данных: замечаний — ' + errorCount;
+    }
+    summaryEl.appendChild(statusEl);
+  }
+
+  /* ================= Статус и сохранение ================= */
+
+  function formatDateTime(iso) {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString('ru-RU', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function setStatus(text, stateName) {
+    saveStatusEl.textContent = text;
+    saveStatusEl.dataset.state = stateName || 'pending';
+  }
+
+  function updateVariantBadge() {
+    const v = state.project.variant;
+    variantBadgeEl.textContent = (v === null || v === undefined || v === '')
+      ? 'Вариант —'
+      : 'Вариант ' + String(v).padStart(2, '0');
+  }
+
+  function persist() {
+    state.project.updatedAt = new Date().toISOString();
+    if (!state.project.createdAt) state.project.createdAt = state.project.updatedAt;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      setStatus('Сохранено: ' + formatDateTime(state.project.updatedAt), 'saved');
+    } catch (e) {
+      setStatus('Ошибка сохранения в localStorage', 'error');
+    }
+  }
+
+  function scheduleAutoSave() {
+    setStatus('Есть несохранённые изменения…', 'pending');
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      persist();
+    }, 800);
+  }
+
+  /* ================= Автозаголовок ================= */
+
+  function autoTitle() {
+    const v = state.project.variant;
+    if (!Number.isInteger(v)) return;
+    const current = state.project.title;
+    const isAuto = current === '' || /^Мостовой переход — Вариант \d+$/.test(current);
+    if (isAuto) {
+      state.project.title = 'Мостовой переход — Вариант ' + String(v).padStart(2, '0');
+      setValue('f-title', state.project.title);
+    }
+  }
+
+  /* ================= Обработчики ================= */
+
+  function onFormChange() {
+    collectFormIntoState();
+    autoTitle();
+    updateVariantBadge();
+    updateSummary();
+    applyErrors(validateAll(), true);
+    scheduleAutoSave();
+  }
+
+  form.addEventListener('input', onFormChange);
+  form.addEventListener('change', onFormChange);
+
+  form.addEventListener('focusout', function (e) {
+    const t = e.target;
+    if (t && t.id && FIELD_IDS.indexOf(t.id) !== -1) {
+      touched.add(t.id);
+      applyErrors(validateAll(), true);
+    }
+  });
+
+  document.getElementById('saveBtn').addEventListener('click', function () {
+    collectFormIntoState();
+    autoTitle();
+    updateVariantBadge();
+    FIELD_IDS.forEach(function (id) { touched.add(id); });
+    const errors = validateAll();
+    applyErrors(errors, false);
+    updateSummary();
+    persist();
+    const count = Object.keys(errors).length;
+    if (count === 0) {
+      toast('Проект сохранён. Замечаний нет.', 'ok');
+    } else {
+      toast('Проект сохранён, но есть замечания: ' + count + '. Проверьте выделенные поля.', 'error');
+    }
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    collectFormIntoState();
+    try {
+      const data = JSON.stringify(state, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const v = state.project.variant;
+      a.href = url;
+      a.download = 'mostproekt_variant_' + (v === null ? 'x' : String(v).padStart(2, '0')) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('Файл проекта выгружен.', 'ok');
+    } catch (e) {
+      toast('Не удалось сформировать файл экспорта.', 'error');
+    }
+  });
+
+  importInput.addEventListener('change', function (e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function () {
+      try {
+        const obj = JSON.parse(String(reader.result));
+        if (!obj || obj.schemaVersion !== SCHEMA_VERSION) {
+          throw new Error('Неподдерживаемая версия схемы (ожидается schemaVersion = 1).');
+        }
+        if (!isPlainObject(obj.project)) {
+          throw new Error('В файле отсутствует раздел project.');
+        }
+        if (!isPlainObject(obj.passport)) {
+          throw new Error('В файле отсутствует раздел passport.');
+        }
+        state = mergeWithTemplate(obj);
+        touched = new Set();
+        fillForm(state);
+        applyErrors({}, true);
+        updateVariantBadge();
+        updateSummary();
+        persist();
+        toast('Проект импортирован и сохранён.', 'ok');
+      } catch (err) {
+        alert('Не удалось импортировать файл: ' + err.message);
+        toast('Импорт не выполнен.', 'error');
+      } finally {
+        importInput.value = '';
+      }
+    };
+    reader.onerror = function () {
+      alert('Не удалось прочитать файл.');
+      importInput.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    const ok = confirm('Очистить проект? Все введённые данные будут удалены. Действие необратимо.');
+    if (!ok) return;
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* ignore */ }
+    state = createEmptyProject();
+    touched = new Set();
+    fillForm(state);
+    applyErrors({}, true);
+    updateVariantBadge();
+    updateSummary();
+    setStatus('Проект очищен — не сохранён', 'pending');
+    toast('Проект очищен.', 'ok');
+  });
+
+  document.querySelectorAll('[data-future]').forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      e.preventDefault();
+      toast('Модуль будет реализован на следующем этапе.');
+    });
+  });
+
+  /* ================= Тосты ================= */
+
+  function toast(message, kind) {
+    const box = document.getElementById('toasts');
+    const el = document.createElement('div');
+    el.className = 'toast' + (kind ? ' ' + kind : '');
+    el.textContent = message;
+    box.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('show'); });
+    setTimeout(function () {
+      el.classList.remove('show');
+      setTimeout(function () { el.remove(); }, 300);
+    }, 3200);
+  }
+
+  /* ================= Инициализация ================= */
+
+  function init() {
+    let loaded = false;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && obj.schemaVersion === SCHEMA_VERSION && isPlainObject(obj.project) && isPlainObject(obj.passport)) {
+          state = mergeWithTemplate(obj);
+          loaded = true;
+        }
+      }
+    } catch (e) {
+      console.warn('Не удалось загрузить локальные данные:', e);
+    }
+
+    if (!loaded) {
+      state = createEmptyProject();
+    }
+
+    fillForm(state);
+    updateVariantBadge();
+    updateSummary();
+    applyErrors({}, true);
+
+    if (loaded) {
+      setStatus('Загружено: ' + formatDateTime(state.project.updatedAt), 'saved');
+    } else {
+      setStatus('Новый проект — не сохранён', 'pending');
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
