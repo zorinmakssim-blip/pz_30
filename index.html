@@ -20,6 +20,12 @@
     --warn-border: #fde68a;
   }
   * { box-sizing: border-box; }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    overflow-x: hidden;
+    overflow-x: clip;
+  }
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
@@ -31,11 +37,14 @@
   /* ===== Верхняя панель ===== */
   .topbar {
     position: sticky; top: 0; z-index: 30;
-    display: flex; justify-content: space-between; align-items: center;
-    gap: 16px; padding: 10px 20px;
+    display: flex; flex-wrap: wrap;            /* ← разрешаем перенос */
+    justify-content: space-between; align-items: center;
+    gap: 10px 16px;                             /* ← row-gap для мобильной укладки */
+    padding: 10px 20px;
     background: #fff; border-bottom: 1px solid var(--border);
   }
-  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 0 1 auto; }
+  .brand > div:last-child { min-width: 0; overflow: hidden; }   /* ← чтобы работал ellipsis */
   .logo {
     width: 38px; height: 38px; border-radius: 10px; flex: none;
     background: linear-gradient(135deg, #2563eb, #1e40af);
@@ -43,8 +52,15 @@
     display: grid; place-items: center;
   }
   .brand-name { font-weight: 700; font-size: 17px; letter-spacing: .2px; }
-  .brand-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .brand-sub {
+    font-size: 12px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .topbar-right {
+    display: flex; align-items: center; gap: 10px 12px;
+    flex-wrap: wrap; justify-content: flex-end;
+    flex: 0 1 auto; min-width: 0;
+  }
   .variant-badge {
     background: #eff6ff; color: var(--accent);
     border: 1px solid #bfdbfe; border-radius: 999px;
@@ -125,7 +141,8 @@
   .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
   .field label .unit { color: var(--muted); font-weight: 400; }
   input, select, textarea {
-    width: 100%; padding: 9px 11px;
+    width: 100%; min-width: 0;                   /* ← фикс для number/select на мобильных */
+    padding: 9px 11px;
     border: 1px solid var(--border); border-radius: 8px;
     font: inherit; font-size: 14px; color: var(--text); background: #fff;
     transition: border-color .15s, box-shadow .15s;
@@ -181,9 +198,13 @@
     display: flex; justify-content: space-between; gap: 10px;
     font-size: 13px; padding: 4px 0; border-bottom: 1px dashed #eef2f7;
   }
+  .sum-row > * { min-width: 0; }                /* ← чтобы длинные значения сжимались */
   .sum-row:last-child { border-bottom: none; }
   .sum-label { color: var(--muted); }
-  .sum-value { font-weight: 600; text-align: right; word-break: break-word; }
+  .sum-value {
+    font-weight: 600; text-align: right;
+    overflow-wrap: break-word; word-wrap: break-word;
+  }
   .sum-value.ok { color: var(--ok); }
   .sum-value.bad { color: var(--danger); }
   .sum-status {
@@ -194,13 +215,18 @@
   .sum-status.bad { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
   /* ===== Тосты ===== */
   #toasts {
-    position: fixed; right: 18px; bottom: 18px; z-index: 100;
-    display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
+    position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 100;
+    display: flex; flex-direction: column; gap: 8px;
+    align-items: flex-end;
+    pointer-events: none;
   }
   .toast {
+    pointer-events: auto;
+    max-width: min(340px, 100%);               /* ← не выходит за экран */
     background: #0f172a; color: #fff; font-size: 13.5px;
-    padding: 11px 16px; border-radius: 9px; max-width: 340px;
+    padding: 11px 16px; border-radius: 9px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, .25);
+    overflow-wrap: break-word;
     opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .25s;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
@@ -219,10 +245,30 @@
     .badge { display: none; }
   }
   @media (max-width: 640px) {
-    .fields { grid-template-columns: 1fr; }
+    /* Шапка в две строки: бренд / вариант+статус */
+    .topbar {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 10px 14px;
+      gap: 6px;
+    }
+    .topbar-right {
+      justify-content: space-between;
+      width: 100%;
+      flex-wrap: nowrap;
+      gap: 8px;
+    }
     .brand-sub { display: none; }
+    .variant-badge { font-size: 12px; padding: 4px 10px; }
+    .save-status { font-size: 12px; }
+    .fields { grid-template-columns: 1fr; }
     .page-head h1 { font-size: 20px; }
     .card { padding: 16px; }
+    input, select, textarea { font-size: 16px; }  /* ← убирает автозум iOS при фокусе */
+  }
+  @media (max-width: 480px) {
+    .actions-card { flex-direction: column; }
+    .actions-card .btn { width: 100%; }
   }
 </style>
 </head>
