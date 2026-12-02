@@ -23,8 +23,6 @@
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    overflow-x: hidden;
-    overflow-x: clip;
   }
   body {
     margin: 0;
@@ -33,18 +31,19 @@
     color: var(--text);
     font-size: 15px;
     line-height: 1.45;
+    overflow-x: hidden; /* Защита от случайного вылезания за края */
   }
   /* ===== Верхняя панель ===== */
   .topbar {
     position: sticky; top: 0; z-index: 30;
-    display: flex; flex-wrap: wrap;            /* ← разрешаем перенос */
+    display: flex; flex-wrap: wrap;
     justify-content: space-between; align-items: center;
-    gap: 10px 16px;                             /* ← row-gap для мобильной укладки */
+    gap: 10px 16px;
     padding: 10px 20px;
     background: #fff; border-bottom: 1px solid var(--border);
   }
   .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 0 1 auto; }
-  .brand > div:last-child { min-width: 0; overflow: hidden; }   /* ← чтобы работал ellipsis */
+  .brand > div:last-child { min-width: 0; overflow: hidden; }
   .logo {
     width: 38px; height: 38px; border-radius: 10px; flex: none;
     background: linear-gradient(135deg, #2563eb, #1e40af);
@@ -88,14 +87,19 @@
     display: grid; grid-template-columns: 260px minmax(0, 1fr);
     gap: 24px; max-width: 1440px; margin: 0 auto;
     padding: 22px 20px 70px;
+    width: 100%;
   }
-  .sidebar { position: sticky; top: 78px; align-self: start; }
-  .nav { display: flex; flex-direction: column; gap: 4px; }
+  .sidebar { position: sticky; top: 78px; align-self: start; min-width: 0; }
+  .nav { 
+    display: flex; flex-direction: column; gap: 4px; 
+    width: 100%; max-width: 100%;
+  }
   .nav-item {
     display: flex; align-items: center; gap: 10px;
     padding: 9px 12px; border-radius: 9px;
     color: #334155; text-decoration: none; font-size: 14px;
     border: 1px solid transparent; transition: background .15s;
+    flex: 0 0 auto; /* Не сжимать кнопки навигации */
   }
   .nav-item:hover { background: #e2e8f0; }
   .nav-item.active {
@@ -126,22 +130,27 @@
   .grid {
     display: grid; grid-template-columns: minmax(0, 1fr) 350px;
     gap: 22px; align-items: start;
+    width: 100%;
   }
   .card {
     background: var(--card); border: 1px solid var(--border);
     border-radius: 14px; padding: 20px; margin-bottom: 18px;
     box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+    min-width: 0; /* Важно для карточек внутри Grid */
   }
   .card h2 { margin: 0 0 3px; font-size: 16px; }
   .card-sub { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
   /* ===== Поля ===== */
-  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .fields { 
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); 
+    gap: 14px 16px; 
+  }
   .field { min-width: 0; }
   .field.full { grid-column: 1 / -1; }
   .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
   .field label .unit { color: var(--muted); font-weight: 400; }
   input, select, textarea {
-    width: 100%; min-width: 0;                   /* ← фикс для number/select на мобильных */
+    width: 100%; min-width: 0;
     padding: 9px 11px;
     border: 1px solid var(--border); border-radius: 8px;
     font: inherit; font-size: 14px; color: var(--text); background: #fff;
@@ -186,7 +195,7 @@
   }
   .notice strong { color: var(--text); }
   /* ===== Сводка ===== */
-  .summary { position: sticky; top: 78px; }
+  .summary { position: sticky; top: 78px; min-width: 0; }
   .summary .card { margin-bottom: 0; }
   .sum-group { margin-bottom: 14px; }
   .sum-group:last-child { margin-bottom: 0; }
@@ -198,7 +207,7 @@
     display: flex; justify-content: space-between; gap: 10px;
     font-size: 13px; padding: 4px 0; border-bottom: 1px dashed #eef2f7;
   }
-  .sum-row > * { min-width: 0; }                /* ← чтобы длинные значения сжимались */
+  .sum-row > * { min-width: 0; }
   .sum-row:last-child { border-bottom: none; }
   .sum-label { color: var(--muted); }
   .sum-value {
@@ -222,7 +231,7 @@
   }
   .toast {
     pointer-events: auto;
-    max-width: min(340px, 100%);               /* ← не выходит за экран */
+    max-width: min(340px, 100%);
     background: #0f172a; color: #fff; font-size: 13.5px;
     padding: 11px 16px; border-radius: 9px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, .25);
@@ -234,18 +243,26 @@
   .toast.ok { background: #166534; }
   /* ===== Адаптив ===== */
   @media (max-width: 1180px) {
-    .grid { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
     .summary { position: static; }
   }
   @media (max-width: 920px) {
-    .layout { grid-template-columns: 1fr; padding: 16px 14px 60px; gap: 16px; }
-    .sidebar { position: static; }
-    .nav { flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 6px; }
+    .layout { 
+      grid-template-columns: minmax(0, 1fr); /* Исправлено! Разрешает сжатие */
+      padding: 16px 14px 60px; gap: 16px; 
+    }
+    .sidebar { position: static; min-width: 0; }
+    .nav { 
+      flex-direction: row; overflow-x: auto; gap: 8px; padding-bottom: 6px; 
+      /* Скрываем полосу прокрутки для аккуратности (опционально) */
+      -ms-overflow-style: none;  /* IE and Edge */
+      scrollbar-width: none;  /* Firefox */
+    }
+    .nav::-webkit-scrollbar { display: none; } /* Chrome, Safari, Opera */
     .nav-item { white-space: nowrap; padding: 7px 11px; }
     .badge { display: none; }
   }
   @media (max-width: 640px) {
-    /* Шапка в две строки: бренд / вариант+статус */
     .topbar {
       flex-direction: column;
       align-items: stretch;
@@ -261,10 +278,10 @@
     .brand-sub { display: none; }
     .variant-badge { font-size: 12px; padding: 4px 10px; }
     .save-status { font-size: 12px; }
-    .fields { grid-template-columns: 1fr; }
+    .fields { grid-template-columns: minmax(0, 1fr); }
     .page-head h1 { font-size: 20px; }
     .card { padding: 16px; }
-    input, select, textarea { font-size: 16px; }  /* ← убирает автозум iOS при фокусе */
+    input, select, textarea { font-size: 16px; }
   }
   @media (max-width: 480px) {
     .actions-card { flex-direction: column; }
